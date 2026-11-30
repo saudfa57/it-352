@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haraj+ Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped marketplace app, calm and trustworthy, built for a usability test
+   IDEA: a phone app in a hand, with a test-moderator strip above it
+   PICTURE: the working phone screen itself
+   COLOUR and TYPE: Haraj blue #1259c3 lead, white cards, amber #f5a524 for prices; Rubik
+   LAYOUT: phone column centred, moderator panel above; full width under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#e9eef6,#0e1420);--card:light-dark(#fff,#18202e);--ink:light-dark(#152033,#e8eef8);--mute:light-dark(#5b6778,#9aa6b8);--line:light-dark(#dfe5ee,#2a3446);--blue:#1259c3;--blue2:light-dark(#e7f0fd,#1b2b47);--amber:#f5a524;--red:#d93838;--ok:#1f8f4e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:460px;margin:0 auto;padding:12px 10px 40px}
+.mod{background:#101826;color:#eef3fb;border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.mod h1{font-size:17px;margin:0 0 4px}
+.mod p{margin:0;font-size:13px;color:#b8c4d6}
+.mod .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.mod input{background:#1c2638;border:1px solid #33415a;border-radius:10px;padding:9px 10px;flex:1 1 140px;font-size:16px;color:#fff}
+.mbtn{background:var(--amber);color:#1b1200;border:0;border-radius:10px;padding:10px 14px;font-weight:700;min-height:44px}
+.mbtn.ghost{background:#26324a;color:#fff}
+.task{background:#1c2638;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}
+.task b{color:var(--amber)}
+.timer{font-variant-numeric:tabular-nums;font-weight:700}
+.res{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.res td,.res th{padding:6px;border-bottom:1px solid #33415a;text-align:left}
+.res td.n{text-align:right;font-variant-numeric:tabular-nums}
+.phone{background:var(--card);border-radius:26px;overflow:hidden;box-shadow:0 18px 40px #0b16302e;min-height:640px;position:relative;border:1px solid var(--line)}
+.top{background:var(--blue);color:#fff;padding:14px 14px 12px;display:flex;align-items:center;gap:10px}
+.logo{font-weight:700;font-size:21px;letter-spacing:.2px}
+.logo span{color:var(--amber)}
+.top .sp{flex:1}
+.ib{background:#ffffff22;border:0;color:#fff;border-radius:12px;min-width:44px;min-height:44px;font-size:14px;padding:0 10px}
+.search{display:flex;gap:8px;padding:12px 14px;background:var(--blue)}
+.search input{flex:1;border:0;border-radius:12px;padding:12px 14px;font-size:16px;background:#fff;color:#152033}
+.sec{padding:12px 14px}
+.sec h2{font-size:17px;margin:4px 0 10px}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cat{background:var(--blue2);border:0;border-radius:14px;padding:10px 4px;min-height:78px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:500}
+.cat svg{width:30px;height:30px}
+.card{display:flex;gap:12px;padding:10px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:var(--card);width:100%;text-align:left}
+.thumb{width:92px;height:76px;border-radius:10px;flex:none;display:grid;place-items:center}
+.thumb svg{width:52px;height:52px}
+.ci{flex:1;display:flex;flex-direction:column;gap:2px}
+.ct{font-weight:500;font-size:15px;line-height:1.3}
+.cp{color:var(--blue);font-weight:700;white-space:nowrap}
+.cm{font-size:13px;color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line)}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:10px 14px}
+.fl label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.fl select,.fl input,.form input,.form select{border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;font-size:16px;background:var(--card)}
+.count{padding:0 14px;font-size:14px;color:var(--mute)}
+.gal{height:210px;display:grid;place-items:center;position:relative}
+.gal svg{width:130px;height:130px}
+.gal .n{position:absolute;bottom:10px;right:12px;background:#0008;color:#fff;border-radius:8px;padding:2px 8px;font-size:13px}
+.price{font-size:26px;font-weight:700;color:var(--blue)}
+.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.spec{background:var(--blue2);border-radius:12px;padding:8px 10px;font-size:13px}
+.spec b{display:block;font-size:15px}
+.seller{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px}
+.av{width:42px;height:42px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}
+.badge{background:#e6f6ec;color:var(--ok);border-radius:999px;padding:2px 8px;font-size:12px;font-weight:500}
+.bar{position:sticky;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 52px;gap:8px;padding:10px 14px;background:var(--card);border-top:1px solid var(--line)}
+.pb{border:0;border-radius:12px;min-height:48px;font-weight:700;background:var(--blue);color:#fff}
+.pb.alt{background:var(--blue2);color:var(--blue)}
+.pb.fav{background:var(--blue2);color:var(--blue);font-size:22px}
+.pb.fav.on{color:var(--red)}
+.tabs{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);background:var(--card)}
+.tab{border:0;background:none;min-height:58px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute)}
+.tab.on{color:var(--blue);font-weight:700}
+.tab svg{width:22px;height:22px}
+.post{background:var(--amber)!important;color:#1b1200!important;border-radius:14px;margin:6px}
+.chat{display:flex;flex-direction:column;gap:8px;padding:14px;min-height:300px}
+.msg{max-width:78%;padding:9px 12px;border-radius:14px;font-size:15px}
+.me{align-self:flex-end;background:var(--blue);color:#fff}
+.them{align-self:flex-start;background:var(--blue2)}
+.qr{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 14px}
+.steps{display:flex;gap:6px;padding:12px 14px 0}
+.steps i{flex:1;height:6px;border-radius:6px;background:var(--line)}
+.steps i.on{background:var(--blue)}
+.form{padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.form label{font-size:14px;font-weight:500;display:flex;flex-direction:column;gap:6px}
+.hint{font-size:13px;color:var(--mute);font-weight:400}
+.err{color:var(--red);font-size:13px;min-height:18px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pick button{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:52px;font-weight:500}
+.pick button.on{border:2px solid var(--blue);background:var(--blue2)}
+.photo{border:2px dashed var(--line);border-radius:14px;min-height:110px;background:none;color:var(--mute)}
+.toast{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);background:#152033;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.back{background:none;border:0;color:#fff;font-size:15px;min-height:44px;padding:0 6px}
+.empty{color:var(--mute);text-align:center;padding:40px 10px}
+.note{font-size:12px;color:var(--mute);text-align:center;margin-top:10px}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:480px){.wrap{padding:0 0 30px}.phone{border-radius:0;border:0}.mod{border-radius:0;margin:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="mod" id="mod" aria-label="Usability test panel">
+    <h1>Usability test (moderator panel)</h1>
+    <p>Enter the participant's name, then press Start for each task. Time and errors are recorded automatically.</p>
+    <div class="row"><input id="pname" placeholder="Participant name" aria-label="Participant name"><button class="mbtn" id="startBtn">Start task 1</button><button class="mbtn ghost" id="resetBtn">Reset</button></div>
+    <div class="task" id="taskBox">No task running.</div>
+    <div id="results"></div>
+  </section>
+  <main class="phone" id="phone" aria-live="polite"></main>
+  <p class="note">Student prototype for IT352 (Human Computer Interaction). A concept redesign, not the real Haraj. All listings are sample data.</p>
+</div>
+<script>
+{
+const IC={
+car:'<svg viewBox="0 0 64 64"><path d="M10 38l5-13c1-3 3-4 6-4h22c3 0 5 1 6 4l5 13v10H10z" fill="#1259c3"/><rect x="18" y="25" width="28" height="9" rx="2" fill="#cfe0fb"/><circle cx="20" cy="48" r="6" fill="#152033"/><circle cx="44" cy="48" r="6" fill="#152033"/></svg>',
+phone:'<svg viewBox="0 0 64 64"><rect x="20" y="8" width="24" height="48" rx="5" fill="#152033"/><rect x="23" y="13" width="18" height="36" rx="2" fill="#7fb0f5"/></svg>',
+home:'<svg viewBox="0 0 64 64"><path d="M10 30L32 12l22 18v24H10z" fill="#1259c3"/><rect x="27" y="38" width="10" height="16" fill="#f5a524"/></svg>',
+sofa:'<svg viewBox="0 0 64 64"><rect x="10" y="28" width="44" height="16" rx="5" fill="#1259c3"/><rect x="16" y="18" width="32" height="14" rx="4" fill="#7fb0f5"/><rect x="12" y="44" width="5" height="8" fill="#152033"/><rect x="47" y="44" width="5" height="8" fill="#152033"/></svg>',
+pet:'<svg viewBox="0 0 64 64"><ellipse cx="32" cy="38" rx="16" ry="13" fill="#1259c3"/><circle cx="20" cy="20" r="6" fill="#7fb0f5"/><circle cx="44" cy="20" r="6" fill="#7fb0f5"/><circle cx="32" cy="14" r="6" fill="#7fb0f5"/></svg>',
+job:'<svg viewBox="0 0 64 64"><rect x="10" y="22" width="44" height="30" rx="5" fill="#1259c3"/><rect x="24" y="14" width="16" height="10" rx="3" fill="none" stroke="#152033" stroke-width="4"/></svg>',
+wrench:'<svg viewBox="0 0 64 64"><path d="M40 10a12 12 0 00-11 16L12 43l9 9 17-17a12 12 0 0016-11l-7 4-6-6z" fill="#1259c3"/></svg>',
+more:'<svg viewBox="0 0 64 64"><circle cx="16" cy="32" r="6" fill="#1259c3"/><circle cx="32" cy="32" r="6" fill="#1259c3"/><circle cx="48" cy="32" r="6" fill="#1259c3"/></svg>',
+th:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/></svg>',
+ts:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>',
+tf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-8-5-8-11a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z"/></svg>',
+tp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>'};
+const CATS=[['Cars','car'],['Devices','phone'],['Real estate','home'],['Furniture','sofa'],['Animals','pet'],['Jobs','job'],['Services','wrench'],['More','more']];
+const BG=['#e7f0fd','#fff3dc','#e6f6ec','#fde8ec'];
+const ADS=[
+{id:'a1',t:'Toyota Camry GLE 2021',cat:'Cars',make:'Toyota',model:'Camry',year:2021,km:'64,000 km',fuel:'Petrol',gear:'Automatic',city:'Riyadh',price:76000,ago:'2 h ago',seller:'Fahad Motors',ic:'car',target:1},
+{id:'a2',t:'Toyota Camry SE 2018',cat:'Cars',make:'Toyota',model:'Camry',year:2018,km:'139,000 km',fuel:'Petrol',gear:'Automatic',city:'Riyadh',price:52000,ago:'5 h ago',seller:'Majed',ic:'car'},
+{id:'a3',t:'Toyota Camry LE 2022',cat:'Cars',make:'Toyota',model:'Camry',year:2022,km:'40,000 km',fuel:'Hybrid',gear:'Automatic',city:'Jeddah',price:85000,ago:'1 h ago',seller:'Red Sea Cars',ic:'car'},
+{id:'a4',t:'Toyota Camry Grande 2023',cat:'Cars',make:'Toyota',model:'Camry',year:2023,km:'18,000 km',fuel:'Petrol',gear:'Automatic',city:'Riyadh',price:98000,ago:'30 min ago',seller:'Najd Auto',ic:'car'},
+{id:'a5',t:'Hyundai Elantra 2020',cat:'Cars',make:'Hyundai',model:'Elantra',year:2020,km:'88,000 km',fuel:'Petrol',gear:'Automatic',city:'Riyadh',price:45000,ago:'3 h ago',seller:'Saleh',ic:'car'},
+{id:'a6',t:'iPhone 14 Pro 256GB',cat:'Devices',city:'Dammam',price:3100,ago:'20 min ago',seller:'Abu Nasser',ic:'phone',year:'',km:'Used, like new',fuel:'256 GB',gear:'Battery 91%'},
+{id:'a7',t:'3-seat sofa, grey',cat:'Furniture',city:'Riyadh',price:900,ago:'4 h ago',seller:'Noura',ic:'sofa',year:'',km:'Used, good',fuel:'Fabric',gear:'Pickup only'},
+{id:'a8',t:'Apartment for rent, 3 rooms',cat:'Real estate',city:'Jeddah',price:42000,ago:'1 d ago',seller:'Al-Rawdah Office',ic:'home',year:'',km:'140 m²',fuel:'3 rooms',gear:'Yearly'}];
+const S={view:'home',q:'',cat:'',city:'',maxp:'',miny:'',ad:null,favs:[],msgs:{},post:{step:1,cat:'',title:'',price:'',city:''},hist:[]};
+const TASKS=[
+'Find a <b>Toyota Camry, 2020 or newer, in Riyadh, under 80,000 SAR</b> and open its ad.',
+'Send the seller of that car a chat message asking <b>"Is it still available?"</b>',
+'Add that car to your <b>favourites</b>, then open your <b>Favourites</b> list.',
+'Post a new ad: <b>used iPhone 13</b>, price <b>2,000 SAR</b>, city <b>Jeddah</b>.'];
+const T={i:-1,run:false,t0:0,err:0,res:[],timer:null};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sar=n=>Number(n).toLocaleString('en-US')+' SAR';
+function go(v,extra){S.hist.push(S.view);S.view=v;Object.assign(S,extra||{});render();$('#phone').scrollTop=0;window.scrollTo({top:$('#phone').offsetTop-8})}
+function back(){S.view=S.hist.pop()||'home';render()}
+function toast(m){const e=$('.toast');if(!e)return;e.textContent=m;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1600)}
+function top(title,showBack){return `<div class="top">${showBack?'<button class="back" data-a="back" aria-label="Back">&larr; Back</button>':''}<div class="logo">${title||'Haraj<span>+</span>'}</div><div class="sp"></div><button class="ib" data-a="fav-list" aria-label="Favourites">&#9825; ${S.favs.length}</button></div>`}
+function tabs(on){const t=[['home','Home','th'],['results','Search','ts'],['post','Post ad','tp'],['favs','Favourites','tf']];return `<nav class="tabs">${t.map(([v,l,i])=>`<button class="tab ${on==v?'on':''} ${v=='post'?'post':''}" data-go="${v}">${IC[i]}${l}</button>`).join('')}</nav>`}
+function card(a,i){return `<button class="card" data-ad="${a.id}"><div class="thumb" style="background:${BG[i%4]}">${IC[a.ic]}</div><div class="ci"><div class="ct">${esc(a.t)}</div><div class="cp">${sar(a.price)}</div><div class="cm">${esc(a.city)} &middot; ${esc(a.ago)}${a.year?' &middot; '+a.year:''}</div></div></button>`}
+function list(){return ADS.filter(a=>(!S.cat||a.cat==S.cat)&&(!S.city||a.city==S.city)&&(!S.maxp||a.price<=+S.maxp)&&(!S.miny||(a.year&&a.year>=+S.miny))&&(!S.q||(a.t+' '+(a.make||'')).toLowerCase().includes(S.q.toLowerCase())))}
+const V={
+home:()=>`${top()}<form class="search" data-f="search"><input name="q" placeholder="What are you looking for?" aria-label="Search"><button class="ib" aria-label="Search">Go</button></form>
+<div class="sec"><h2>Categories</h2><div class="cats">${CATS.map(([c,i])=>`<button class="cat" data-cat="${c}">${IC[i]}${c}</button>`).join('')}</div></div>
+<div class="sec"><h2>Latest ads</h2>${ADS.slice(4).concat(ADS.slice(0,2)).map(card).join('')}</div>${tabs('home')}`,
+results:()=>{const r=list();return `${top('Search results',1)}<form class="search" data-f="search"><input name="q" value="${esc(S.q)}" placeholder="What are you looking for?" aria-label="Search"><button class="ib">Go</button></form>
+<div class="chips">${['','Cars','Devices','Real estate','Furniture'].map(c=>`<button class="chip ${S.cat==c?'on':''}" data-chip="${c}">${c||'All'}</button>`).join('')}</div>
+<div class="fl"><label>City<select data-k="city"><option value="">All cities</option>${['Riyadh','Jeddah','Dammam'].map(c=>`<option ${S.city==c?'selected':''}>${c}</option>`).join('')}</select></label>
+<label>Max price (SAR)<select data-k="maxp"><option value="">Any</option>${[50000,80000,100000].map(p=>`<option value="${p}" ${S.maxp==p?'selected':''}>${p.toLocaleString('en-US')}</option>`).join('')}</select></label>
+${S.cat=='Cars'?`<label>Year from<select data-k="miny"><option value="">Any</option>${[2018,2020,2022].map(y=>`<option ${S.miny==y?'selected':''}>${y}</option>`).join('')}</select></label>`:''}</div>
+<p class="count">${r.length} result${r.length==1?'':'s'}</p><div class="sec">${r.length?r.map(card).join(''):'<p class="empty">No ads match. Try removing a filter.</p>'}</div>${tabs('results')}`},
+ad:()=>{const a=S.ad,f=S.favs.includes(a.id);return `${top('Ad details',1)}<div class="gal" style="background:${BG[0]}">${IC[a.ic]}<span class="n">1 / 6</span></div>
+<div class="sec"><div class="ct" style="font-size:19px">${esc(a.t)}</div><div class="price">${sar(a.price)}</div><div class="cm">${esc(a.city)} &middot; ${esc(a.ago)}</div>
+<div class="specs">${(a.cat=='Cars'?[['Year',a.year],['Mileage',a.km],['Fuel',a.fuel],['Gearbox',a.gear]]:[['Condition',a.km],['Detail',a.fuel],['Note',a.gear],['Category',a.cat]]).map(([k,v])=>`<div class="spec">${k}<b>${esc(v)}</b></div>`).join('')}</div>
+<p style="margin:0 0 12px">Well maintained, full service history at the agency. No accidents. Sample description.</p>
+<div class="seller"><div class="av">${esc(a.seller[0])}</div><div style="flex:1"><b>${esc(a.seller)}</b><div class="cm">Member since 2019 &middot; 4.8 &#9733;</div></div><span class="badge">Verified</span></div>
+<p class="cm" style="margin-top:12px"><button class="chip" data-a="report">Report this ad</button></p></div>
+<div class="bar"><button class="pb" data-a="chat">Chat</button><button class="pb alt" data-a="call">Call</button><button class="pb fav ${f?'on':''}" data-a="fav" aria-label="${f?'Remove from favourites':'Add to favourites'}">${f?'&#9829;':'&#9825;'}</button></div>`},
+chat:()=>{const a=S.ad,m=S.msgs[a.id]||[];return `${top('Chat with '+esc(a.seller),1)}<div class="cm" style="padding:10px 14px;border-bottom:1px solid var(--line)">About: ${esc(a.t)} &middot; ${sar(a.price)}</div>
+<div class="chat">${m.length?m.map(x=>`<div class="msg ${x[0]}">${esc(x[1])}</div>`).join(''):'<p class="empty">Start the conversation. Choose a quick message or write your own.</p>'}</div>
+<div class="qr">${['Is it still available?','What is the final price?','Where can I see it?'].map(q=>`<button class="chip" data-q="${q}">${q}</button>`).join('')}</div>
+<form class="search" data-f="msg" style="background:var(--card);border-top:1px solid var(--line)"><input name="m" placeholder="Type a message" aria-label="Message" style="border:1px solid var(--line)"><button class="pb" style="padding:0 16px">Send</button></form>`},
+favs:()=>{const f=ADS.filter(a=>S.favs.includes(a.id));return `${top('Favourites',1)}<div class="sec">${f.length?f.map(card).join(''):'<p class="empty">No favourites yet. Tap the heart on any ad to save it here.</p>'}</div>${tabs('favs')}`},
+post:()=>{const p=S.post;const st=`<div class="steps">${[1,2,3,4].map(i=>`<i class="${i<=p.step?'on':''}"></i>`).join('')}</div><p class="count" style="margin-top:6px">Step ${p.step} of 4</p>`;
+const body={1:`<div class="form"><b>What are you selling?</b><div class="pick">${['Cars','Devices','Real estate','Furniture','Animals','Services'].map(c=>`<button class="${p.cat==c?'on':''}" data-pc="${c}">${c}</button>`).join('')}</div><div class="err" id="perr"></div><button class="pb" data-a="next">Next</button></div>`,
+2:`<div class="form"><b>Add photos</b><span class="hint">Ads with photos get more replies. You can skip this in the prototype.</span><button class="photo" data-a="addphoto">+ Add photos (${p.ph||0})</button><button class="pb" data-a="next">Next</button></div>`,
+3:`<form class="form" data-f="details"><label>Title<input name="title" value="${esc(p.title)}" placeholder="e.g. iPhone 13 128GB" required></label><label>Price (SAR)<input name="price" inputmode="numeric" value="${esc(p.price)}" placeholder="e.g. 1500"><span class="hint">Numbers only. Ads with a price get more views.</span></label><label>City<select name="city"><option value="">Choose a city</option>${['Riyadh','Jeddah','Dammam','Makkah','Madinah'].map(c=>`<option ${p.city==c?'selected':''}>${c}</option>`).join('')}</select></label><div class="err" id="perr"></div><button class="pb">Next</button></form>`,
+4:`<div class="form"><b>Review your ad</b><div class="card" style="cursor:default"><div class="thumb" style="background:${BG[1]}">${IC[p.cat=='Devices'?'phone':p.cat=='Cars'?'car':'more']}</div><div class="ci"><div class="ct">${esc(p.title)}</div><div class="cp">${sar(p.price)}</div><div class="cm">${esc(p.city)} &middot; ${esc(p.cat)}</div></div></div><button class="pb" data-a="publish">Publish ad</button><button class="pb alt" data-a="edit">Edit details</button></div>`};
+return `${top('Post an ad',1)}${st}${body[p.step]}`},
+done:()=>`${top()}<div class="sec" style="text-align:center;padding-top:60px"><div style="font-size:54px;color:var(--ok)">&#10003;</div><h2>Your ad is live</h2><p class="cm">Buyers can now find "${esc(S.post.title)}". You will get a notification when someone sends a message.</p><button class="pb" data-go="home" style="width:100%">Back to home</button></div>${tabs('')}`};
+function render(){$('#phone').innerHTML=V[S.view]()+'<div class="toast"></div>'}
+function check(ev){if(!T.run)return;const i=T.i,a=S.ad;let ok=false;
+ if(i==0&&ev=='open'&&a&&a.target)ok=true;
+ if(i==1&&ev=='msg'&&a&&a.target&&(S.msgs[a.id]||[]).some(m=>/still available/i.test(m[1])))ok=true;
+ if(i==2&&ev=='favs'&&S.favs.includes('a1'))ok=true;
+ if(i==3&&ev=='publish'){const p=S.post;ok=p.cat=='Devices'&&/iphone\s*13/i.test(p.title)&&+p.price==2000&&p.city=='Jeddah';if(!ok)T.err++}
+ if(i==0&&ev=='open'&&a&&!a.target)T.err++;
+ if(ok)finish(true)}
+function finish(done){clearInterval(T.timer);T.run=false;const s=((performance.now()-T.t0)/1000).toFixed(1);T.res.push({task:T.i+1,time:s,err:T.err,done});
+ $('#taskBox').innerHTML=done?`Task ${T.i+1} completed in <span class="timer">${s} s</span> with ${T.err} error(s).`:`Task ${T.i+1} given up after ${s} s.`;
+ $('#startBtn').textContent=T.i<3?`Start task ${T.i+2}`:'All tasks done';$('#startBtn').disabled=T.i>=3;showRes()}
+function showRes(){const n=$('#pname').value||'Participant';$('#results').innerHTML=T.res.length?`<table class="res"><tr><th>Task</th><th>Time (s)</th><th>Errors</th><th>Completed</th></tr>${T.res.map(r=>`<tr><td>T${r.task}</td><td class="n">${r.time}</td><td class="n">${r.err}</td><td>${r.done?'Yes':'No'}</td></tr>`).join('')}</table><div class="row"><button class="mbtn ghost" id="copyBtn">Copy results</button>${T.run?'':''}</div>`:'';
+ const c=$('#copyBtn');if(c)c.onclick=()=>{const txt=n+'\n'+T.res.map(r=>`T${r.task}\t${r.time}s\t${r.err} errors\t${r.done?'completed':'not completed'}`).join('\n');navigator.clipboard.writeText(txt).then(()=>c.textContent='Copied',()=>c.textContent='Copy failed: select the table')}}
+$('#startBtn').onclick=()=>{if(T.run)return;if(!$('#pname').value.trim()){$('#pname').focus();$('#taskBox').textContent='Please enter the participant name first.';return}
+ T.i++;T.run=true;T.err=0;T.t0=performance.now();if(T.i==0||T.i==3){S.view='home';S.hist=[];S.q='';S.cat='';S.city='';S.maxp='';S.miny='';S.post={step:1,cat:'',title:'',price:'',city:''};render()}
+ const box=$('#taskBox');box.innerHTML=`<b>Task ${T.i+1}:</b> ${TASKS[T.i]}<br><span class="timer" id="tm">0.0 s</span> &middot; errors: <span id="te">0</span> &middot; <button class="mbtn ghost" id="giveup" style="min-height:34px;padding:4px 10px">Give up</button>`;
+ $('#giveup').onclick=()=>finish(false);$('#startBtn').textContent='Task running...';
+ T.timer=setInterval(()=>{const tm=$('#tm');if(tm){tm.textContent=((performance.now()-T.t0)/1000).toFixed(1)+' s';$('#te').textContent=T.err}},100)};
+$('#resetBtn').onclick=()=>{clearInterval(T.timer);Object.assign(T,{i:-1,run:false,err:0,res:[]});S.favs=[];S.msgs={};S.view='home';S.hist=[];render();$('#taskBox').textContent='No task running.';$('#results').innerHTML='';$('#startBtn').textContent='Start task 1';$('#startBtn').disabled=false};
+const P=$('#phone');
+P.addEventListener('click',e=>{const b=e.target.closest('button,select,input,a');if(!b){if(T.run)T.err++;return}
+ const d=b.dataset;
+ if(d.go){if(d.go=='post'){S.post={step:1,cat:'',title:'',price:'',city:''}}go(d.go);if(d.go=='favs')check('favs')}
+ else if(d.cat){go('results',{cat:d.cat=='More'?'':d.cat,q:''})}
+ else if(d.chip!==undefined){S.cat=d.chip;if(S.cat!='Cars')S.miny='';render()}
+ else if(d.ad){S.ad=ADS.find(a=>a.id==d.ad);go('ad');check('open')}
+ else if(d.q){const a=S.ad;(S.msgs[a.id]=S.msgs[a.id]||[]).push(['me',d.q]);render();check('msg');setTimeout(()=>{(S.msgs[a.id]).push(['them','Yes, it is still available.']);if(S.view=='chat')render()},900)}
+ else if(d.pc){S.post.cat=d.pc;render()}
+ else if(d.a){const a=d.a;
+  if(a=='back')back();
+  else if(a=='fav-list'){go('favs');check('favs')}
+  else if(a=='chat')go('chat');
+  else if(a=='call')toast('Calling 05X XXX XXXX (sample)');
+  else if(a=='report')toast('Thanks, our team will review this ad');
+  else if(a=='fav'){const id=S.ad.id;S.favs=S.favs.includes(id)?S.favs.filter(x=>x!=id):S.favs.concat(id);render();toast(S.favs.includes(id)?'Saved to favourites':'Removed from favourites')}
+  else if(a=='next'){if(S.post.step==1&&!S.post.cat){$('#perr').textContent='Please choose a category.';if(T.run)T.err++;return}S.post.step++;render()}
+  else if(a=='addphoto'){S.post.ph=(S.post.ph||0)+1;render()}
+  else if(a=='edit'){S.post.step=3;render()}
+  else if(a=='publish'){check('publish');go('done')}}});
+P.addEventListener('change',e=>{const k=e.target.dataset.k;if(k){S[k]=e.target.value;render()}});
+P.addEventListener('submit',e=>{e.preventDefault();const f=e.target,t=f.dataset.f,fd=new FormData(f);
+ if(t=='search'){go('results',{q:(fd.get('q')||'').trim()})}
+ else if(t=='msg'){const m=(fd.get('m')||'').trim();if(!m)return;const a=S.ad;(S.msgs[a.id]=S.msgs[a.id]||[]).push(['me',m]);render();check('msg')}
+ else if(t=='details'){const title=(fd.get('title')||'').trim(),price=(fd.get('price')||'').replace(/[,\s]/g,''),city=fd.get('city');
+  const er=!title?'Please write a title.':!/^\d+$/.test(price)?'Please enter the price as a number, e.g. 2000.':!city?'Please choose a city.':'';
+  Object.assign(S.post,{title,price,city});if(er){render();$('#perr').textContent=er;if(T.run)T.err++;return}S.post.step=4;render()}});
+render();
+}
+</script>
+</body>
+</html>
